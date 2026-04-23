@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Timeline — RF Watcher{% endblock %}
+{% block content %}
+<h1 class="title is-4" data-testid="timeline-heading">Timeline</h1>
+
+<form class="field is-grouped is-grouped-multiline time-toolbar" method="get" action="/timeline"
+      hx-get="/timeline" hx-target="#timeline-body" hx-swap="innerHTML">
+  {% if device_id %}
+  <input type="hidden" name="device_id" value="{{ device_id }}">
+  {% endif %}
+  <p class="control">
+    <input class="input is-small" type="datetime-local" name="from" value="{{ start.strftime('%Y-%m-%dT%H:%M') }}" aria-label="From">
+  </p>
+  <p class="control is-align-self-center">
+    <span class="is-size-7 has-text-grey">to</span>
+  </p>
+  <p class="control">
+    <input class="input is-small" type="datetime-local" name="to" value="{{ end.strftime('%Y-%m-%dT%H:%M') }}" aria-label="To">
+  </p>
+  <p class="control">
+    <button class="button is-small is-light" type="submit" name="preset" value="">Apply</button>
+  </p>
+  <p class="control">
+    <button class="button is-small {% if preset == '24h' %}is-info{% else %}is-light{% endif %}" type="submit" name="preset" value="24h">24h</button>
+  </p>
+  <p class="control">
+    <button class="button is-small {% if preset == 'night' %}is-info{% else %}is-light{% endif %}" type="submit" name="preset" value="night">Night</button>
+  </p>
+  <p class="control">
+    <button class="button is-small {% if preset == 'week' %}is-info{% else %}is-light{% endif %}" type="submit" name="preset" value="week">Week</button>
+  </p>
+  <p class="control rf-toolbar-spacer">
+    <a href="/api/export?from={{ start.isoformat() }}&to={{ end.isoformat() }}" class="button is-small is-link is-light">Export CSV</a>
+  </p>
+</form>
+
+<div id="timeline-body" data-testid="timeline-body">
+{% include "partials/timeline_body.html" %}
+</div>
+{% endblock %}

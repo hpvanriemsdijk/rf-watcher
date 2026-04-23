@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RF Watcher — Timeline mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+<style>
+html{background-color:#FAF9F5}
+body{font-family:system-ui,-apple-system,sans-serif;max-width:900px;margin:0 auto;padding:1rem;min-height:100vh;background-color:#FAF9F5}
+.nav{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid #eee}
+.nav-item{padding:8px 16px;font-size:13px;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.nav-item.active{color:#333;font-weight:500;border-bottom-color:#333}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.time-toolbar{display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.time-toolbar input{font-size:13px;padding:4px 8px;border:1px solid #ddd;border-radius:6px}
+.time-toolbar button{font-size:12px;padding:4px 12px;border:1px solid #ddd;border-radius:6px;background:white;cursor:pointer}
+.time-toolbar .active-preset{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.tl-container{border:1px solid #eee;border-radius:10px;overflow:hidden}
+.tl-header{display:flex;background:#f8f7f4;border-bottom:1px solid #eee;font-size:11px;color:#888}
+.tl-header-label{width:180px;padding:6px 10px;flex-shrink:0;border-right:1px solid #eee}
+.tl-header-times{flex:1;display:flex}
+.tl-header-times span{flex:1;text-align:center;padding:6px 0;border-right:1px solid #eee}
+.tl-header-times span:last-child{border-right:none}
+.tl-row{display:flex;border-bottom:1px solid #f0f0f0;min-height:38px;align-items:center}
+.tl-row:last-child{border-bottom:none}
+.tl-row:hover{background:#fafaf8}
+.tl-label{width:180px;padding:4px 10px;flex-shrink:0;border-right:1px solid #f0f0f0;font-size:12px;font-weight:500}
+.tl-label small{display:block;font-weight:400;font-size:11px;color:#aaa}
+.tl-track{flex:1;position:relative;height:26px}
+.tl-bar{position:absolute;height:14px;top:6px;border-radius:3px;min-width:2px}
+.tl-night{position:absolute;top:0;height:100%;background:#fef2f2;opacity:0.5}
+.tl-row.alert{background:#fef2f2}
+.tl-row.alert .tl-label{color:#E24B4A}
+.zoom-hint{font-size:11px;color:#aaa;text-align:center;padding:8px 0}
+.summary{margin-top:14px;padding:12px 14px;background:#f8f7f4;border-radius:8px;font-size:13px;color:#666}
+.summary strong{color:#333}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-item">Devices</div>
+  <div class="nav-item active">Timeline</div>
+  <div class="nav-item">Groepering</div>
+  <div class="nav-item">Instellingen</div>
+</div>
+
+<div class="time-toolbar">
+  <input type="datetime-local" value="2025-04-02T00:00" />
+  <span style="font-size:13px;color:#888">t/m</span>
+  <input type="datetime-local" value="2025-04-02T08:00" />
+  <button>24u</button>
+  <button class="active-preset">Nacht</button>
+  <button>Week</button>
+  <button style="margin-left:auto">Exporteer CSV</button>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+  <span class="pill" style="background:#FCEBEB;color:#791F1F">2 apr 03:15–03:45 — 3 onbekende devices</span>
+  <span style="font-size:12px;color:#888">Verdacht cluster gedetecteerd</span>
+</div>
+
+<div class="tl-container">
+  <div class="tl-header">
+    <div class="tl-header-label">Entiteit</div>
+    <div class="tl-header-times">
+      <span>00:00</span><span>01:00</span><span>02:00</span><span>03:00</span><span>04:00</span><span>05:00</span><span>06:00</span><span>07:00</span>
+    </div>
+  </div>
+
+  <div class="tl-row">
+    <div class="tl-label">P. Jansen<small>Buurman — iPhone + Tesla</small></div>
+    <div class="tl-track"><div class="tl-bar" style="left:0%;width:100%;background:#9FE1CB"></div></div>
+  </div>
+
+  <div class="tl-row">
+    <div class="tl-label">Eigen devices<small>Weerstation + router</small></div>
+    <div class="tl-track"><div class="tl-bar" style="left:0%;width:100%;background:#B5D4F4"></div></div>
+  </div>
+
+  <div class="tl-row">
+    <div class="tl-label">Postbode<small>DHL — Galaxy + TPMS</small></div>
+    <div class="tl-track"><div class="tl-bar" style="left:68%;width:6%;background:#9FE1CB"></div></div>
+  </div>
+
+  <div class="tl-row alert">
+    <div class="tl-label">Onbekend #1<small>Samsung Galaxy — Wi-Fi probe</small></div>
+    <div class="tl-track"><div class="tl-night" style="left:0%;width:100%"></div><div class="tl-bar" style="left:39%;width:5%;background:#E24B4A"></div></div>
+  </div>
+
+  <div class="tl-row alert">
+    <div class="tl-label">Onbekend #2<small>Xiaomi Mi Band — BLE</small></div>
+    <div class="tl-track"><div class="tl-night" style="left:0%;width:100%"></div><div class="tl-bar" style="left:39.5%;width:4.5%;background:#E24B4A"></div></div>
+  </div>
+
+  <div class="tl-row alert">
+    <div class="tl-label">Onbekend #3<small>TPMS x4 — onbekend voertuig</small></div>
+    <div class="tl-track"><div class="tl-night" style="left:0%;width:100%"></div><div class="tl-bar" style="left:38%;width:6.5%;background:#E24B4A"></div></div>
+  </div>
+
+  <div class="tl-row">
+    <div class="tl-label">Mevr. De Vries<small>Overbuurvrouw — iPhone</small></div>
+    <div class="tl-track">
+      <div class="tl-bar" style="left:0%;width:32%;background:#9FE1CB"></div>
+      <div class="tl-bar" style="left:82%;width:18%;background:#9FE1CB"></div>
+    </div>
+  </div>
+
+  <div class="tl-row">
+    <div class="tl-label">Auto Bakker<small>Peugeot — TPMS x4</small></div>
+    <div class="tl-track">
+      <div class="tl-bar" style="left:0%;width:75%;background:#9FE1CB"></div>
+      <div class="tl-bar" style="left:88%;width:12%;background:#9FE1CB"></div>
+    </div>
+  </div>
+</div>
+
+<div class="zoom-hint">Tijdlijn: statische HTML/CSS — zoom/pan kan later worden toegevoegd</div>
+
+<div class="summary">
+  <strong>Samenvatting 03:00–04:00</strong><br/>
+  3 onbekende devices verschenen tegelijk om 03:15, vertrokken om 03:45. Eén Samsung Galaxy zocht actief naar SSIDs "Hotel_WiFi_Free" en "KPN_Hotspot". Eén onbekend voertuig (4x TPMS). Eén Xiaomi wearable met sterk signaal (dichtbij).
+</div>
+</body>
+</html>

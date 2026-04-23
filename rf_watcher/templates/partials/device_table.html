@@ -1,0 +1,28 @@
+{% for row in rows %}
+{% set is_alert = 'unknown' in row.tags and row.device.person_id is none %}
+<tr class="{% if is_alert %}alert-row{% endif %}">
+  <td><span class="live-dot {% if row.in_range %}on{% else %}off{% endif %}"></span></td>
+  <td>
+    <a href="/devices/{{ row.device.id }}" class="rf-device-name">{{ row.device.name }}</a>
+    <br><span class="dev-mac is-size-7">{{ row.mac_line }}</span>
+  </td>
+  <td class="rf-cell-muted">{{ row.type_label }}</td>
+  <td class="rf-cell-muted">{{ row.signals[0].vendor if row.signals else '—' }}</td>
+  <td class="rf-cell-muted">{% if row.person_name %}{{ row.person_name }}{% else %}<span class="has-text-grey">—</span>{% endif %}</td>
+  <td>
+    <div class="rf-tags">
+    {% for t in row.tags %}
+    <span class="tag is-rounded is-size-7 rf-tag {{ t|tag_class }}">{{ t }}</span>
+    {% endfor %}
+    </div>
+  </td>
+  <td>
+    <div class="rssi {{ row.rssi_class }}">
+      <span style="height:4px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:14px"></span>
+    </div>
+  </td>
+  <td class="is-size-7 rf-lastseen {% if row.in_range %}has-text-grey{% elif is_alert %}rf-lastseen-alert{% else %}has-text-grey{% endif %}">{% if row.last_seen %}{% if row.in_range %}<span class="stat-ok">now</span>{% else %}{{ row.last_seen.strftime('%H:%M') }}{% endif %}{% else %}—{% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="8" class="has-text-grey">No devices match.</td></tr>
+{% endfor %}

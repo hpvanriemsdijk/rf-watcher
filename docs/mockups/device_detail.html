@@ -1,0 +1,303 @@
+<style>
+*{box-sizing:border-box;margin:0}
+.nav{display:flex;gap:0;margin-bottom:16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.nav-item{padding:8px 16px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px}
+.nav-item.active{color:var(--color-text-primary);font-weight:500;border-bottom-color:var(--color-text-primary)}
+.back{font-size:13px;color:var(--color-text-secondary);cursor:pointer;margin-bottom:12px;display:inline-block}
+.back:hover{color:var(--color-text-primary)}
+.header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.header-icon{width:48px;height:48px;border-radius:var(--border-radius-lg);background:#FAEEDA;color:#633806;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.header-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.header-right{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.live-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:500;background:#E1F5EE;color:#085041}
+.live-badge .dot{width:6px;height:6px;border-radius:50%;background:#1D9E75}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:16px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.card-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px}
+.field{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.field-label{color:var(--color-text-secondary)}
+.field-val{color:var(--color-text-primary);text-align:right}
+.field-val.mono{font-family:var(--font-mono);font-size:12px;color:var(--color-text-tertiary)}
+.section{margin-bottom:16px}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.section-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.section-action{font-size:12px;color:var(--color-text-info);cursor:pointer}
+.sig-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:6px}
+.sig-row:hover{background:var(--color-background-secondary)}
+.sig-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sig-info{flex:1;min-width:0}
+.sig-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.sig-mac{font-size:11px;font-family:var(--font-mono);color:var(--color-text-tertiary)}
+.sig-meta{font-size:11px;color:var(--color-text-secondary)}
+.sig-rssi{font-size:12px;color:var(--color-text-secondary);flex-shrink:0;text-align:right}
+.sig-rssi strong{color:var(--color-text-primary);font-weight:500}
+.chart-placeholder{background:var(--color-background-secondary);border-radius:var(--border-radius-md);height:120px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.chart-bar{position:absolute;bottom:0;background:#9FE1CB;border-radius:2px 2px 0 0;width:3px}
+.chart-label{font-size:11px;color:var(--color-text-tertiary)}
+.sighting-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.sighting-row:last-child{border-bottom:none}
+.sighting-time{width:110px;flex-shrink:0;color:var(--color-text-secondary);font-family:var(--font-mono);font-size:11px}
+.sighting-bar{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;position:relative;overflow:hidden}
+.sighting-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px;background:#9FE1CB}
+.sighting-rssi{width:50px;flex-shrink:0;text-align:right;color:var(--color-text-secondary);font-size:11px}
+.tag-list{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tag-input-row{display:flex;gap:6px;align-items:center}
+.tag-input-row input{flex:1;font-size:12px}
+.tag-input-row button{font-size:12px;padding:4px 10px}
+.notes-area{width:100%;min-height:60px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;resize:vertical;font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-primary)}
+.person-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer}
+.person-link:hover{background:var(--color-background-secondary)}
+.person-link .avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.person-link .pname{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.person-link .pmeta{font-size:11px;color:var(--color-text-tertiary)}
+.corr-suggestion{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0.5px dashed var(--color-border-info);border-radius:var(--border-radius-md);background:var(--color-background-info);margin-bottom:6px;font-size:12px}
+.corr-suggestion .text{flex:1;color:var(--color-text-info)}
+.corr-btns{display:flex;gap:4px}
+.corr-btns button{font-size:11px;padding:3px 8px}
+</style>
+<div style="padding:4px 0">
+<div class="nav">
+  <div class="nav-item active">Devices</div>
+  <div class="nav-item">Timeline</div>
+  <div class="nav-item">Groepering</div>
+  <div class="nav-item">Instellingen</div>
+</div>
+
+<div class="back" onclick="sendPrompt('Maak een mockup van het device dashboard')">← Terug naar devices</div>
+
+<div class="header">
+  <div class="header-icon">Au</div>
+  <div>
+    <div class="header-title">Tesla Model 3</div>
+    <div class="header-sub">Auto — Tesla Motors — 5 signalen</div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="dot"></div> In bereik</div>
+    <button style="font-size:12px;padding:4px 12px">Bewerken</button>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="card-title">Device info</div>
+    <div class="field"><span class="field-label">Type</span><span class="field-val">Auto</span></div>
+    <div class="field"><span class="field-label">Vendor</span><span class="field-val">Tesla Motors</span></div>
+    <div class="field"><span class="field-label">Eerst gezien</span><span class="field-val">12 feb 2025, 09:14</span></div>
+    <div class="field"><span class="field-label">Laatst gezien</span><span class="field-val" style="color:var(--color-text-success)">Nu — 2 min geleden</span></div>
+    <div class="field"><span class="field-label">Totaal sightings</span><span class="field-val">4.291</span></div>
+    <div class="field"><span class="field-label">Gem. bezoekduur</span><span class="field-val">8u 12m</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Persoon</div>
+    <div class="person-link" onclick="sendPrompt('Maak een mockup van een persoon-detail pagina')">
+      <div class="avatar" style="background:#E1F5EE;color:#085041">PJ</div>
+      <div style="flex:1">
+        <div class="pname">P. Jansen</div>
+        <div class="pmeta">Buurman — 2 devices</div>
+      </div>
+      <span style="font-size:12px;color:var(--color-text-tertiary)">→</span>
+    </div>
+    <div style="margin-top:10px">
+      <div class="card-title" style="margin-bottom:6px">Tags</div>
+      <div class="tag-list">
+        <span class="pill" style="background:#E1F5EE;color:#085041">buurman</span>
+        <span class="pill" style="background:#E6F1FB;color:#0C447C">voertuig</span>
+        <span class="pill" style="background:#EAF3DE;color:#27500A">bekend</span>
+      </div>
+      <div class="tag-input-row">
+        <input type="text" placeholder="Nieuwe tag..." />
+        <button>+</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Signalen (5)</div>
+    <div class="section-action">+ Signaal koppelen</div>
+  </div>
+
+  <div class="sig-row">
+    <div class="sig-dot" style="background:#1D9E75"></div>
+    <div class="sig-info">
+      <div class="sig-name">Bluetooth Classic</div>
+      <div class="sig-mac">54:2A:1F:xx:xx:01</div>
+    </div>
+    <div class="sig-meta">Infotainment — continu</div>
+    <div class="sig-rssi"><strong>-62</strong> dBm</div>
+  </div>
+
+  <div class="sig-row">
+    <div class="sig-dot" style="background:#1D9E75"></div>
+    <div class="sig-info">
+      <div class="sig-name">TPMS — linker voor</div>
+      <div class="sig-mac">ID: 0x3A91C — 2.4 bar, 22°C</div>
+    </div>
+    <div class="sig-meta">433 MHz — elke 45s</div>
+    <div class="sig-rssi"><strong>-58</strong> dBm</div>
+  </div>
+
+  <div class="sig-row">
+    <div class="sig-dot" style="background:#1D9E75"></div>
+    <div class="sig-info">
+      <div class="sig-name">TPMS — rechter voor</div>
+      <div class="sig-mac">ID: 0x3A91D — 2.4 bar, 21°C</div>
+    </div>
+    <div class="sig-meta">433 MHz — elke 45s</div>
+    <div class="sig-rssi"><strong>-59</strong> dBm</div>
+  </div>
+
+  <div class="sig-row">
+    <div class="sig-dot" style="background:#1D9E75"></div>
+    <div class="sig-info">
+      <div class="sig-name">TPMS — linker achter</div>
+      <div class="sig-mac">ID: 0x3A91E — 2.3 bar, 20°C</div>
+    </div>
+    <div class="sig-meta">433 MHz — elke 45s</div>
+    <div class="sig-rssi"><strong>-61</strong> dBm</div>
+  </div>
+
+  <div class="sig-row">
+    <div class="sig-dot" style="background:#1D9E75"></div>
+    <div class="sig-info">
+      <div class="sig-name">TPMS — rechter achter</div>
+      <div class="sig-mac">ID: 0x3A91F — 2.4 bar, 21°C</div>
+    </div>
+    <div class="sig-meta">433 MHz — elke 45s</div>
+    <div class="sig-rssi"><strong>-60</strong> dBm</div>
+  </div>
+
+  <div class="corr-suggestion">
+    <div class="text">Correlatie-suggestie: BLE signaal <code style="font-size:11px;font-family:var(--font-mono)">54:2A:1F:xx:xx:02</code> verschijnt altijd samen met dit device (98% overlap). Toevoegen?</div>
+    <div class="corr-btns">
+      <button style="background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)">Ja</button>
+      <button>Nee</button>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Signaalsterkte (afgelopen 24 uur)</div>
+  </div>
+  <div class="chart-placeholder">
+    <div class="chart-bar" style="left:4%;height:30%"></div>
+    <div class="chart-bar" style="left:6%;height:35%"></div>
+    <div class="chart-bar" style="left:8%;height:40%"></div>
+    <div class="chart-bar" style="left:10%;height:38%"></div>
+    <div class="chart-bar" style="left:12%;height:42%"></div>
+    <div class="chart-bar" style="left:14%;height:45%"></div>
+    <div class="chart-bar" style="left:16%;height:50%"></div>
+    <div class="chart-bar" style="left:18%;height:48%"></div>
+    <div class="chart-bar" style="left:20%;height:52%"></div>
+    <div class="chart-bar" style="left:22%;height:55%"></div>
+    <div class="chart-bar" style="left:24%;height:58%"></div>
+    <div class="chart-bar" style="left:26%;height:60%"></div>
+    <div class="chart-bar" style="left:28%;height:62%"></div>
+    <div class="chart-bar" style="left:30%;height:60%"></div>
+    <div class="chart-bar" style="left:32%;height:58%"></div>
+    <div class="chart-bar" style="left:34%;height:55%"></div>
+    <div class="chart-bar" style="left:36%;height:50%"></div>
+    <div class="chart-bar" style="left:38%;height:0%"></div>
+    <div class="chart-bar" style="left:40%;height:0%"></div>
+    <div class="chart-bar" style="left:42%;height:0%"></div>
+    <div class="chart-bar" style="left:44%;height:0%"></div>
+    <div class="chart-bar" style="left:46%;height:0%"></div>
+    <div class="chart-bar" style="left:48%;height:0%"></div>
+    <div class="chart-bar" style="left:50%;height:0%"></div>
+    <div class="chart-bar" style="left:52%;height:0%"></div>
+    <div class="chart-bar" style="left:54%;height:0%"></div>
+    <div class="chart-bar" style="left:56%;height:0%"></div>
+    <div class="chart-bar" style="left:58%;height:0%"></div>
+    <div class="chart-bar" style="left:60%;height:0%"></div>
+    <div class="chart-bar" style="left:62%;height:0%"></div>
+    <div class="chart-bar" style="left:64%;height:0%"></div>
+    <div class="chart-bar" style="left:66%;height:45%"></div>
+    <div class="chart-bar" style="left:68%;height:50%"></div>
+    <div class="chart-bar" style="left:70%;height:55%"></div>
+    <div class="chart-bar" style="left:72%;height:60%"></div>
+    <div class="chart-bar" style="left:74%;height:65%"></div>
+    <div class="chart-bar" style="left:76%;height:70%"></div>
+    <div class="chart-bar" style="left:78%;height:68%"></div>
+    <div class="chart-bar" style="left:80%;height:72%"></div>
+    <div class="chart-bar" style="left:82%;height:70%"></div>
+    <div class="chart-bar" style="left:84%;height:65%"></div>
+    <div class="chart-bar" style="left:86%;height:62%"></div>
+    <div class="chart-bar" style="left:88%;height:60%"></div>
+    <div class="chart-bar" style="left:90%;height:58%"></div>
+    <div class="chart-bar" style="left:92%;height:62%"></div>
+    <div class="chart-bar" style="left:94%;height:65%"></div>
+    <div class="chart-bar" style="left:96%;height:68%"></div>
+    <div style="position:absolute;bottom:4px;left:4%;font-size:10px;color:var(--color-text-tertiary)">00:00</div>
+    <div style="position:absolute;bottom:4px;left:27%;font-size:10px;color:var(--color-text-tertiary)">06:00</div>
+    <div style="position:absolute;bottom:4px;left:50%;font-size:10px;color:var(--color-text-tertiary)">12:00</div>
+    <div style="position:absolute;bottom:4px;left:73%;font-size:10px;color:var(--color-text-tertiary)">18:00</div>
+    <div style="position:absolute;bottom:4px;right:4%;font-size:10px;color:var(--color-text-tertiary)">nu</div>
+    <div style="position:absolute;top:4px;right:8px;font-size:10px;color:var(--color-text-tertiary)">-40 dBm</div>
+    <div style="position:absolute;bottom:18px;right:8px;font-size:10px;color:var(--color-text-tertiary)">-90 dBm</div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:4px;text-align:center">Afwezig 09:30 – 17:15 (werkdag P. Jansen)</div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Recente sightings</div>
+    <div class="section-action" onclick="sendPrompt('Maak een mockup van de forensische timeline pagina')">Bekijk in timeline →</div>
+  </div>
+
+  <div class="sighting-row">
+    <div class="sighting-time">vandaag 17:15</div>
+    <div class="sighting-bar"><div class="sighting-fill" style="width:100%"></div></div>
+    <div class="sighting-rssi">-58 dBm</div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);padding:2px 0 2px 110px">↑ nu in bereik — continu sinds 17:15</div>
+
+  <div class="sighting-row">
+    <div class="sighting-time">vandaag 00:12</div>
+    <div class="sighting-bar"><div class="sighting-fill" style="width:75%;background:#9FE1CB"></div></div>
+    <div class="sighting-rssi">-55 dBm</div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);padding:2px 0 2px 110px">Aanwezig 00:12 – 09:28 (9u 16m)</div>
+
+  <div class="sighting-row">
+    <div class="sighting-time">gisteren 17:45</div>
+    <div class="sighting-bar"><div class="sighting-fill" style="width:55%;background:#9FE1CB"></div></div>
+    <div class="sighting-rssi">-60 dBm</div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);padding:2px 0 2px 110px">Aanwezig 17:45 – 00:12 (6u 27m)</div>
+
+  <div class="sighting-row">
+    <div class="sighting-time">gisteren 08:05</div>
+    <div class="sighting-bar"><div class="sighting-fill" style="width:80%;background:#9FE1CB"></div></div>
+    <div class="sighting-rssi">-52 dBm</div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);padding:2px 0 2px 110px">Aanwezig 08:05 – 09:15 (1u 10m) → vertrokken</div>
+
+  <div style="text-align:center;padding:8px 0">
+    <button style="font-size:12px;padding:4px 14px">Meer laden</button>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="section" style="margin-bottom:0">
+    <div class="card-title">Notities</div>
+    <textarea class="notes-area">Witte Tesla Model 3, kenteken XX-123-X. Staat meestal op de oprit van nr. 14. P. Jansen werkt ma-vr, vertrekt rond 09:15, komt terug rond 17:30.</textarea>
+    <div style="text-align:right;margin-top:6px"><button style="font-size:12px;padding:4px 12px">Opslaan</button></div>
+  </div>
+
+  <div class="section" style="margin-bottom:0">
+    <div class="card-title">Patronen</div>
+    <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.6">
+      <div class="field"><span class="field-label">Werkdagen afwezig</span><span class="field-val">09:15 – 17:30</span></div>
+      <div class="field"><span class="field-label">Weekend continu</span><span class="field-val">za + zo</span></div>
+      <div class="field"><span class="field-label">Gem. aankomsttijd</span><span class="field-val">17:22</span></div>
+      <div class="field"><span class="field-label">Gem. vertrektijd</span><span class="field-val">09:18</span></div>
+      <div class="field"><span class="field-label">Afwijkend bezoek</span><span class="field-val" style="color:var(--color-text-warning)">2 apr, 03:15 !</span></div>
+    </div>
+  </div>
+</div>
+</div>

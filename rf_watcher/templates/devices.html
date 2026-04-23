@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Devices — RF Watcher{% endblock %}
+{% block content %}
+<h1 class="title is-4">Devices</h1>
+
+<div class="rf-stats-grid stats" data-testid="stats-cards">
+  <div class="box stat py-3 px-4">
+    <p class="stat-label">Total devices</p>
+    <p class="stat-val stat-neutral">{{ stats.total }}</p>
+  </div>
+  <div class="box stat py-3 px-4">
+    <p class="stat-label">In range now</p>
+    <p class="stat-val stat-ok">{{ stats.in_range }}</p>
+  </div>
+  <div class="box stat py-3 px-4">
+    <p class="stat-label">Unknown</p>
+    <p class="stat-val stat-warn">{{ stats.unknown }}</p>
+  </div>
+  <div class="box stat py-3 px-4">
+    <p class="stat-label">Tagged</p>
+    <p class="stat-val stat-tag">{{ stats.tagged }}</p>
+  </div>
+</div>
+
+<form class="field is-grouped rf-toolbar" role="search"
+      hx-get="/devices" hx-target="#device-tbody" hx-trigger="change delay:300ms, submit"
+      hx-include="[name='q'],[name='type_filter'],[name='status_filter']">
+  <p class="control is-expanded">
+    <input class="input is-small" type="search" name="q" placeholder="Search MAC, name, vendor, tag…" value="{{ q }}" aria-label="Search">
+  </p>
+  <p class="control">
+    <span class="select is-small">
+      <select name="type_filter">
+        <option value="">All types</option>
+        <option value="wifi" {% if type_filter == 'wifi' %}selected{% endif %}>Wi-Fi</option>
+        <option value="ble" {% if type_filter == 'ble' %}selected{% endif %}>BLE</option>
+        <option value="tpms" {% if type_filter == 'tpms' %}selected{% endif %}>TPMS</option>
+        <option value="433" {% if type_filter == '433' %}selected{% endif %}>433 MHz</option>
+      </select>
+    </span>
+  </p>
+  <p class="control">
+    <span class="select is-small">
+      <select name="status_filter">
+        <option value="">All statuses</option>
+        <option value="in_range" {% if status_filter == 'in_range' %}selected{% endif %}>In range now</option>
+        <option value="unknown" {% if status_filter == 'unknown' %}selected{% endif %}>Unknown</option>
+        <option value="tagged" {% if status_filter == 'tagged' %}selected{% endif %}>Tagged</option>
+      </select>
+    </span>
+  </p>
+  <p class="control">
+    <button class="button is-small is-primary" type="submit">Apply</button>
+  </p>
+</form>
+
+<div class="table-container rf-table-wrap">
+<table class="table is-fullwidth is-hoverable is-narrow rf-device-table" data-testid="device-table">
+  <thead>
+    <tr>
+      <th></th><th>Device</th><th>Type</th><th>Vendor</th><th>Person</th><th>Tags</th><th>Signal</th><th>Last seen</th>
+    </tr>
+  </thead>
+  <tbody id="device-tbody" hx-target="this">
+    {% include "partials/device_table.html" %}
+  </tbody>
+</table>
+</div>
+
+<div class="level is-mobile footer rf-footer">
+  <div class="level-left">
+    <span class="is-size-7 has-text-grey">{% if total_filtered %}{{ start_row }}–{{ end_row }} of {{ total_filtered }}{% else %}0{% endif %} devices</span>
+  </div>
+  <div class="level-right">
+    <div class="buttons are-small">
+      {% if page > 1 %}
+      <a href="/devices?page={{ page - 1 }}&q={{ q }}&type_filter={{ type_filter }}&status_filter={{ status_filter }}" class="button is-light">Previous</a>
+      {% endif %}
+      {% if end_row < total_filtered %}
+      <a href="/devices?page={{ page + 1 }}&q={{ q }}&type_filter={{ type_filter }}&status_filter={{ status_filter }}" class="button is-light">Next</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

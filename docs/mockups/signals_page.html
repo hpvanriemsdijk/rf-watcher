@@ -1,0 +1,224 @@
+<style>
+*{box-sizing:border-box;margin:0}
+.nav{display:flex;gap:0;margin-bottom:16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.nav-item{padding:8px 16px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px}
+.nav-item.active{color:var(--color-text-primary);font-weight:500;border-bottom-color:var(--color-text-primary)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.stat-label{font-size:11px;color:var(--color-text-secondary)}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-top:2px}
+.toolbar{display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.toolbar input[type=text]{flex:1;font-size:12px;min-width:140px}
+.toolbar select{font-size:12px}
+.pill{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:500}
+.live-dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0}
+.kismet-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:500;background:var(--color-background-success);color:var(--color-text-success)}
+.kismet-badge .dot{width:5px;height:5px;border-radius:50%;background:var(--color-text-success)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:6px 5px;color:var(--color-text-secondary);font-weight:400;font-size:11px;border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+td{padding:6px 5px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+tr:hover td{background:var(--color-background-secondary)}
+.mac{font-family:var(--font-mono);font-size:11px;color:var(--color-text-primary)}
+.mac-sub{font-size:10px;color:var(--color-text-tertiary);font-family:var(--font-mono)}
+.type-icon{display:inline-flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap}
+.type-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.rssi-bar{width:50px;height:6px;background:var(--color-background-secondary);border-radius:3px;display:inline-block;position:relative;vertical-align:middle}
+.rssi-fill{height:100%;border-radius:3px;position:absolute;left:0;top:0}
+.rssi-val{font-size:11px;color:var(--color-text-secondary);margin-left:4px}
+.device-link{font-size:11px;color:var(--color-text-info);cursor:pointer;white-space:nowrap}
+.device-link:hover{text-decoration:underline}
+.unlinked{font-size:11px;color:var(--color-text-tertiary)}
+.probe-list{font-size:10px;color:var(--color-text-tertiary);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.channel{font-size:11px;font-family:var(--font-mono);color:var(--color-text-secondary)}
+.time-ago{font-size:11px;color:var(--color-text-secondary);white-space:nowrap}
+.new-row td{background:var(--color-background-info);animation:fadeNewRow 3s ease-out forwards}
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--color-text-secondary)}
+.auto-label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary)}
+</style>
+<div style="padding:4px 0">
+<div class="nav">
+  <div class="nav-item" onclick="sendPrompt('Maak een mockup van het device dashboard')">Devices</div>
+  <div class="nav-item active">Signalen</div>
+  <div class="nav-item">Timeline</div>
+  <div class="nav-item">Groepering</div>
+  <div class="nav-item">Instellingen</div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="kismet-badge"><div class="dot"></div> Kismet verbonden</div>
+    <span style="font-size:11px;color:var(--color-text-tertiary)">Laatste poll: 2s geleden — 4 datasources actief</span>
+  </div>
+  <div class="auto-label">
+    <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px">
+      <input type="checkbox" checked style="width:14px;height:14px" /> Auto-refresh
+    </label>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Totaal signalen</div><div class="stat-val">1.842</div></div>
+  <div class="stat"><div class="stat-label">Nu actief</div><div class="stat-val" style="color:#1D9E75">27</div></div>
+  <div class="stat"><div class="stat-label">Wi-Fi</div><div class="stat-val">1.204</div></div>
+  <div class="stat"><div class="stat-label">BLE / BT</div><div class="stat-val">491</div></div>
+  <div class="stat"><div class="stat-label">Sub-GHz</div><div class="stat-val">147</div></div>
+</div>
+
+<div class="toolbar">
+  <input type="text" placeholder="Zoek op MAC, vendor, SSID, TPMS ID..." />
+  <select>
+    <option>Alle bronnen</option>
+    <option>wifi24 — 2.4 GHz</option>
+    <option>wifi5 — 5 GHz</option>
+    <option>ble — nRF52840</option>
+    <option>subghz — rtl_433</option>
+  </select>
+  <select>
+    <option>Alle statussen</option>
+    <option>Nu actief</option>
+    <option>Niet gekoppeld</option>
+    <option>Nieuw (vandaag)</option>
+  </select>
+  <select>
+    <option>Sorteer: laatst gezien</option>
+    <option>Sorteer: signaalsterkte</option>
+    <option>Sorteer: eerst gezien</option>
+    <option>Sorteer: vendor</option>
+  </select>
+</div>
+
+<table>
+<thead><tr>
+  <th></th>
+  <th>MAC / ID</th>
+  <th>Bron</th>
+  <th>Vendor</th>
+  <th>Metadata</th>
+  <th>Ch</th>
+  <th>RSSI</th>
+  <th>Device</th>
+  <th>Gezien</th>
+</tr></thead>
+<tbody>
+<tr class="new-row">
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="mac">E8:6F:38:xx:xx:A1</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#378ADD"></div>Wi-Fi 2.4</div></td>
+  <td style="font-size:11px">Apple</td>
+  <td><div class="probe-list" title="Probes: Ziggo_Hotspot, eduroam">Probes: Ziggo_Hotspot, eduroam</div></td>
+  <td><span class="channel">6</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:75%;background:#1D9E75"></div></div><span class="rssi-val">-48</span></div></td>
+  <td><span class="unlinked">— niet gekoppeld</span></td>
+  <td><span class="time-ago" style="color:var(--color-text-info)">nieuw!</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="mac">A4:83:E7:xx:xx:42</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#378ADD"></div>Wi-Fi 2.4</div></td>
+  <td style="font-size:11px">Apple</td>
+  <td><div class="probe-list" title="Probes: Jansen_WiFi">Probes: Jansen_WiFi</div></td>
+  <td><span class="channel">1</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:65%;background:#1D9E75"></div></div><span class="rssi-val">-55</span></div></td>
+  <td><span class="device-link" onclick="sendPrompt('Maak een mockup van de device detail pagina')">iPhone Jansen</span></td>
+  <td><span class="time-ago">12s</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="mac">A4:83:E7:xx:xx:43</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#7F77DD"></div>Wi-Fi 5</div></td>
+  <td style="font-size:11px">Apple</td>
+  <td><div class="probe-list">—</div></td>
+  <td><span class="channel">36</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:60%;background:#1D9E75"></div></div><span class="rssi-val">-58</span></div></td>
+  <td><span class="device-link">iPhone Jansen</span></td>
+  <td><span class="time-ago">12s</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="mac">A4:83:E7:xx:xx:44</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#1D9E75"></div>BLE</div></td>
+  <td style="font-size:11px">Apple</td>
+  <td><div class="probe-list" title="UUID: 180F (Battery)">UUID: 180F (Battery)</div></td>
+  <td><span class="channel">—</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:55%;background:#BA7517"></div></div><span class="rssi-val">-62</span></div></td>
+  <td><span class="device-link">iPhone Jansen</span></td>
+  <td><span class="time-ago">15s</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="mac">54:2A:1F:xx:xx:01</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#D4537E"></div>BT Classic</div></td>
+  <td style="font-size:11px">Tesla Motors</td>
+  <td><div class="probe-list" title="Name: Tesla Model 3">Name: Tesla Model 3</div></td>
+  <td><span class="channel">—</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:60%;background:#1D9E75"></div></div><span class="rssi-val">-58</span></div></td>
+  <td><span class="device-link">Tesla Model 3</span></td>
+  <td><span class="time-ago">8s</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="mac" style="font-size:11px">TPMS 0x3A91C</div><div class="mac-sub">2.4 bar / 22°C</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#D85A30"></div>rtl_433</div></td>
+  <td style="font-size:11px">—</td>
+  <td><div class="probe-list" title="Model: Toyota/PMV-C210, Type: TPMS">Type: TPMS</div></td>
+  <td><span class="channel">433.9</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:58%;background:#1D9E75"></div></div><span class="rssi-val">-59</span></div></td>
+  <td><span class="device-link">Tesla Model 3</span></td>
+  <td><span class="time-ago">42s</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="mac" style="font-size:11px">rtl_433 0x7A3F</div><div class="mac-sub">18.2°C / 65% RH</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#D85A30"></div>rtl_433</div></td>
+  <td style="font-size:11px">Bresser</td>
+  <td><div class="probe-list">Model: Bresser 5-in-1</div></td>
+  <td><span class="channel">868.3</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:85%;background:#1D9E75"></div></div><span class="rssi-val">-38</span></div></td>
+  <td><span class="device-link">Weerstation tuin</span></td>
+  <td><span class="time-ago">1m</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:var(--color-text-tertiary)"></div></td>
+  <td><div class="mac">B2:F1:xx:xx:xx:7A</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#378ADD"></div>Wi-Fi 2.4</div></td>
+  <td style="font-size:11px">Samsung</td>
+  <td><div class="probe-list" title="Probes: Hotel_WiFi_Free, KPN_Hotspot">Probes: Hotel_WiFi_Free, KPN_Hot...</div></td>
+  <td><span class="channel">11</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:30%;background:#E24B4A"></div></div><span class="rssi-val">-78</span></div></td>
+  <td><span class="unlinked">— niet gekoppeld</span></td>
+  <td><span class="time-ago">2u</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:var(--color-text-tertiary)"></div></td>
+  <td><div class="mac">C8:47:xx:xx:xx:1B</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#1D9E75"></div>BLE</div></td>
+  <td style="font-size:11px">Xiaomi</td>
+  <td><div class="probe-list" title="UUID: FEE0 (Mi Band)">UUID: FEE0 (Mi Band)</div></td>
+  <td><span class="channel">—</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:70%;background:#1D9E75"></div></div><span class="rssi-val">-50</span></div></td>
+  <td><span class="unlinked">— niet gekoppeld</span></td>
+  <td><span class="time-ago" style="color:var(--color-text-danger)">03:17</span></td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:var(--color-text-tertiary)"></div></td>
+  <td><div class="mac">D4:22:xx:xx:xx:9E</div></td>
+  <td><div class="type-icon"><div class="type-dot" style="background:#1D9E75"></div>BLE</div></td>
+  <td style="font-size:11px">Onbekend</td>
+  <td><div class="probe-list">—</div></td>
+  <td><span class="channel">—</span></td>
+  <td><div style="display:flex;align-items:center"><div class="rssi-bar"><div class="rssi-fill" style="width:72%;background:#1D9E75"></div></div><span class="rssi-val">-49</span></div></td>
+  <td><span class="unlinked">— niet gekoppeld</span></td>
+  <td><span class="time-ago" style="color:var(--color-text-danger)">03:22</span></td>
+</tr>
+</tbody>
+</table>
+
+<div class="footer">
+  <span>10 van 1.842 signalen</span>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span style="font-size:11px;color:var(--color-text-tertiary)">Datasources: wifi24 ✓ wifi5 ✓ ble ✓ subghz ✓</span>
+    <button style="font-size:12px;padding:4px 10px">Vorige</button>
+    <button style="font-size:12px;padding:4px 10px">Volgende</button>
+  </div>
+</div>
+</div>

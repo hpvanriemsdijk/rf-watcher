@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Grouping — RF Watcher{% endblock %}
+{% block content %}
+{% if avatar_css_href %}
+<link rel="stylesheet" href="{{ avatar_css_href }}">
+{% endif %}
+<h1 class="title is-4" data-testid="grouping-heading">Grouping</h1>
+
+
+<div class="columns rf-cols">
+  <div class="column is-12-mobile is-4-tablet">
+    <div class="col-header">
+      <span>Unassigned signals</span>
+      <span class="is-size-7 has-text-grey">{{ loose_count }} signals</span>
+    </div>
+    <input type="search" id="loose-signals-filter" class="input is-small mb-2 filter-input" placeholder="Filter MAC, type, vendor…" autocomplete="off" data-testid="loose-signals-filter" aria-label="Filter unassigned signals">
+
+    <p class="layer-label">Drag a signal onto a device, or create one first — drag here again to unassign</p>
+
+    <div id="loose-signals" class="sortable-list" data-testid="loose-signals">
+      {% for s in loose_signals %}
+      <div class="sig-card" data-id="{{ s.id }}" data-signal-id="{{ s.id }}" data-search="{{ ((s.mac_or_id ~ ' ' ~ s.signal_type.value ~ ' ' ~ (s.vendor or ''))|lower)|e }}">
+        <span class="grip">::</span>
+        <span class="dot dot-{{ s.signal_type.value }}"></span>
+        <div class="sig-card-main">
+          <span class="sname">{{ s.mac_or_id }}</span>
+          <span class="smeta">{% if s.vendor %}{{ s.vendor }}{% endif %}{% if s.vendor and s.last_seen %} · {% endif %}{% if s.last_seen %}{{ s.last_seen.strftime('%d %b %H:%M') }}{% endif %}</span>
+        </div>
+        <div class="sig-card-tail">
+          <span class="stype-pill">{{ s.signal_type.value }}</span>
+        </div>
+      </div>
+      {% endfor %}
+      {% if loose_more %}
+      <div class="sig-card has-text-grey"><span class="sname">{{ loose_more }} more…</span></div>
+      {% endif %}
+    </div>
+
+    <button type="button" class="button is-light is-fullwidth new-btn mb-2 mt-4" id="btn-new-person" data-testid="btn-new-person">+ New person</button>
+    <button type="button" class="button is-light is-fullwidth new-btn" id="btn-new-device" data-testid="btn-new-device">+ New device</button>
+  </div>
+
+  <div class="column">
+    <div class="col-header">
+      <span>People &amp; devices</span>
+      <span class="is-size-7 has-text-grey">{{ person_count }} people, {{ device_total }} devices</span>
+    </div>
+    <input type="search" id="people-filter" class="input is-small mb-2 filter-input" placeholder="Filter name, label, device…" autocomplete="off" aria-label="Filter people and devices">
+
+    {% for p in persons %}
+    <details class="person-box mb-3 rf-collapsible" open data-person-id="{{ p.id }}">
+      <summary class="person-head px-3 py-2">
+        <div class="avatar rf-avatar-p{{ p.id }}">{{ p.name[:2]|upper }}</div>
+        <div class="person-head-text">
+          <div class="pname rf-person-name" data-person-id="{{ p.id }}">{{ p.name }}</div>
+          <div class="pmeta">{{ p.label }} — {{ (p.devices or [])|length }} device(s)</div>
+        </div>
+        <div class="rf-head-actions">
+          <button type="button" class="rf-row-icon rf-row-icon--edit rf-name-edit" data-person-id="{{ p.id }}" data-person-name="{{ p.name|e }}" data-person-label="{{ p.label|e }}" title="Edit" aria-label="Edit person">✎</button>
+          <button type="button" class="rf-row-icon rf-row-icon--danger rf-row-trash rf-person-trash" data-person-id="{{ p.id }}" data-testid="remove-person-{{ p.id }}" title="Remove person" aria-label="Remove person">🗑</button>
+        </div>
+      </summary>
+      <div class="person-body px-2 pb-2">
+        <div class="device-sort-root" data-person-id="{{ p.id }}">
+        {% for d in p.devices or [] %}
+        <details class="device-box rf-collapsible" open data-device-id="{{ d.id }}">
+          <summary class="device-head">
+            <span class="grip">::</span>
+            <span class="dicon">{{ d.name[:2] }}</span>
+            <span class="dname rf-device-name" data-device-id="{{ d.id }}">{{ d.name }}</span>
+            <span class="dcount">{{ (d.signals or [])|length }} signals</span>
+            <div class="rf-head-actions">
+              <button type="button" class="rf-row-icon rf-row-icon--edit rf-name-edit" data-device-id="{{ d.id }}" data-device-name="{{ d.name|e }}" title="Edit" aria-label="Edit device">✎</button>
+              <button type="button" class="rf-row-icon rf-row-icon--danger rf-row-trash rf-device-trash" data-device-id="{{ d.id }}" title="Remove from person" aria-label="Remove device from person">🗑</button>
+            </div>
+          </summary>
+          <div class="device-signals signal-drop" data-device-id="{{ d.id }}">
+            {% for s in d.signals or [] %}
+            <div class="sig-card" data-id="{{ s.id }}" data-signal-id="{{ s.id }}">
+              <span class="grip">::</span>
+              <span class="dot dot-{{ s.signal_type.value }}"></span>
+              <div class="sig-card-main">
+                <span class="sname">{{ s.mac_or_id }}</span>
+                <span class="smeta">{% if s.vendor %}{{ s.vendor }}{% endif %}{% if s.vendor and s.last_seen %} · {% endif %}{% if s.last_seen %}{{ s.last_seen.strftime('%d %b %H:%M') }}{% endif %}</span>
+              </div>
+              <div class="sig-card-tail">
+                <span class="stype-pill">{{ s.signal_type.value }}</span>
+                <button type="button" class="rf-row-icon rf-row-icon--danger rf-row-trash rf-signal-trash" data-signal-id="{{ s.id }}" title="Remove from device" aria-label="Remove signal from device">🗑</button>
+              </div>
+            </div>
+            {% endfor %}
+            <div class="drop-hint is-size-7 has-text-grey">Drop signal here</div>
+          </div>
+        </details>
+        {% endfor %}
+        </div>
+        <div class="drop-hint is-size-7 has-text-grey mt-1 mb-0">Drop devices here</div>
+      </div>
+    </details>
+    {% endfor %}
+
+    <details class="person-box mb-3 dashed rf-collapsible" open>
+      <summary class="person-head px-3 py-2">
+        <div class="avatar has-background-light">?</div>
+        <div class="person-head-text">
+          <div class="pname">Ungrouped devices</div>
+          <div class="pmeta">No person — {{ ungrouped_devices|length }} device(s)</div>
+        </div>
+      </summary>
+      <div class="person-body px-2 pb-2 device-sort-root" data-ungrouped="true">
+        {% for d in ungrouped_devices %}
+        <details class="device-box rf-collapsible" open data-device-id="{{ d.id }}">
+          <summary class="device-head">
+            <span class="grip">::</span>
+            <span class="dicon">{{ d.name[:2] }}</span>
+            <span class="dname rf-device-name" data-device-id="{{ d.id }}">{{ d.name }}</span>
+            <span class="dcount">{{ (d.signals or [])|length }} signals</span>
+            <div class="rf-head-actions">
+              <button type="button" class="rf-row-icon rf-row-icon--edit rf-name-edit" data-device-id="{{ d.id }}" data-device-name="{{ d.name|e }}" title="Edit" aria-label="Edit device">✎</button>
+            </div>
+          </summary>
+          <div class="device-signals signal-drop" data-device-id="{{ d.id }}">
+            {% for s in d.signals or [] %}
+            <div class="sig-card" data-id="{{ s.id }}" data-signal-id="{{ s.id }}">
+              <span class="grip">::</span>
+              <span class="dot dot-{{ s.signal_type.value }}"></span>
+              <div class="sig-card-main">
+                <span class="sname">{{ s.mac_or_id }}</span>
+                <span class="smeta">{% if s.vendor %}{{ s.vendor }}{% endif %}{% if s.vendor and s.last_seen %} · {% endif %}{% if s.last_seen %}{{ s.last_seen.strftime('%d %b %H:%M') }}{% endif %}</span>
+              </div>
+              <div class="sig-card-tail">
+                <span class="stype-pill">{{ s.signal_type.value }}</span>
+                <button type="button" class="rf-row-icon rf-row-icon--danger rf-row-trash rf-signal-trash" data-signal-id="{{ s.id }}" title="Remove from device" aria-label="Remove signal from device">🗑</button>
+              </div>
+            </div>
+            {% endfor %}
+            <div class="drop-hint is-size-7 has-text-grey">Drop signal here</div>
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+    </details>
+  </div>
+</div>
+
+<dialog id="dlg-person" class="rf-dialog">
+  <div class="rf-dialog-head">
+    <p class="rf-dialog-title">Nieuwe persoon</p>
+  </div>
+  <div class="rf-dialog-body">
+    <form id="form-person">
+      <div class="field">
+        <label class="label is-small">Naam</label>
+        <div class="control"><input class="input" name="name" required></div>
+      </div>
+      <div class="field">
+        <label class="label is-small">Label</label>
+        <div class="control"><input class="input" name="label" placeholder="buur, zelf, …"></div>
+      </div>
+      <div class="field is-grouped mt-4">
+        <div class="control"><button class="button is-primary" type="submit">Aanmaken</button></div>
+        <div class="control"><button type="button" class="button is-light" onclick="document.getElementById('dlg-person').close()">Annuleren</button></div>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="dlg-device" class="rf-dialog">
+  <div class="rf-dialog-head">
+    <p class="rf-dialog-title">Nieuw device</p>
+  </div>
+  <div class="rf-dialog-body">
+    <form id="form-device">
+      <div class="field">
+        <label class="label is-small">Naam</label>
+        <div class="control"><input class="input" name="name" required></div>
+      </div>
+      <div class="field is-grouped mt-4">
+        <div class="control"><button class="button is-primary" type="submit">Aanmaken</button></div>
+        <div class="control"><button type="button" class="button is-light" onclick="document.getElementById('dlg-device').close()">Annuleren</button></div>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="dlg-edit-person" class="rf-dialog">
+  <div class="rf-dialog-head">
+    <p class="rf-dialog-title">Persoon bewerken</p>
+  </div>
+  <div class="rf-dialog-body">
+    <form id="form-edit-person">
+      <input type="hidden" name="person_id" id="edit-person-id" value="">
+      <div class="field">
+        <label class="label is-small">Naam</label>
+        <div class="control"><input class="input" name="name" id="edit-person-name" required></div>
+      </div>
+      <div class="field">
+        <label class="label is-small">Label</label>
+        <div class="control"><input class="input" name="label" id="edit-person-label" placeholder="buur, zelf, …"></div>
+      </div>
+      <div class="field is-grouped mt-4">
+        <div class="control"><button class="button is-primary" type="submit">Opslaan</button></div>
+        <div class="control"><button type="button" class="button is-light" id="btn-edit-person-cancel">Annuleren</button></div>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="dlg-edit-device" class="rf-dialog">
+  <div class="rf-dialog-head">
+    <p class="rf-dialog-title">Device bewerken</p>
+  </div>
+  <div class="rf-dialog-body">
+    <form id="form-edit-device">
+      <input type="hidden" name="device_id" id="edit-device-id" value="">
+      <div class="field">
+        <label class="label is-small">Naam</label>
+        <div class="control"><input class="input" name="name" id="edit-device-name" required></div>
+      </div>
+      <div class="field is-grouped mt-4">
+        <div class="control"><button class="button is-primary" type="submit">Opslaan</button></div>
+        <div class="control"><button type="button" class="button is-light" id="btn-edit-device-cancel">Annuleren</button></div>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endblock %}

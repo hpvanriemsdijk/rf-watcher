@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}{{ device.name }} — RF Watcher{% endblock %}
+{% block content %}
+
+<div class="rf-device-detail" data-device-id="{{ device.id }}">
+  <p class="rf-dd-back mb-3"><a href="/devices">← Terug naar devices</a></p>
+
+  <div class="rf-dd-header">
+    <div class="rf-dd-header-icon" aria-hidden="true">{{ device.name[:2]|upper }}</div>
+    <div class="rf-dd-header-text">
+      <h1 class="title is-4 mb-1">{{ device.name }}</h1>
+      <p class="is-size-7 has-text-grey rf-dd-sub">
+        {{ type_label }} — {{ vendor }} — {{ signal_rows|length }} signal{% if signal_rows|length != 1 %}en{% endif %}
+      </p>
+    </div>
+    <div class="rf-dd-header-actions">
+      {% if in_range %}
+      <span class="rf-dd-live-badge"><span class="rf-dd-live-dot"></span> In bereik</span>
+      {% else %}
+      <span class="rf-dd-live-badge rf-dd-live-badge--off"><span class="rf-dd-live-dot"></span> Niet in bereik</span>
+      {% endif %}
+      <button type="button" class="button is-small is-light" id="rf-dd-btn-edit" aria-label="Bewerken">Bewerken</button>
+    </div>
+  </div>
+
+  <dialog class="rf-dialog" id="dlg-device-edit">
+    <div class="rf-dialog-head">
+      <p class="rf-dialog-title">Device bewerken</p>
+    </div>
+    <div class="rf-dialog-body">
+      <form method="post" action="/devices/{{ device.id }}/name">
+        <input type="hidden" name="ret_next" value="detail">
+        <div class="field">
+          <label class="label is-small" for="dev-edit-name">Naam</label>
+          <div class="control"><input class="input" id="dev-edit-name" name="name" value="{{ device.name }}" required autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label class="label is-small" for="dev-edit-type">Type</label>
+          <div class="control">
+            <div class="select is-fullwidth">
+              <select id="dev-edit-type" name="device_type" aria-label="Device type">
+                {% for val, label in device_type_choices %}
+                <option value="{{ val }}" {% if device.device_type.value == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field is-grouped mt-4">
+          <div class="control"><button type="submit" class="button is-primary">Opslaan</button></div>
+          <div class="control"><button type="button" class="button is-light" id="rf-dd-edit-cancel">Annuleren</button></div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="rf-dd-grid">
+    <div class="rf-dd-card">
+      <h2 class="rf-dd-card-title">Device info</h2>
+      <div class="rf-dd-field"><span class="rf-dd-label">Type</span><span class="rf-dd-val">{{ type_label }}</span></div>
+      <div class="rf-dd-field"><span class="rf-dd-label">Vendor</span><span class="rf-dd-val">{{ vendor }}</span></div>
+      <div class="rf-dd-field"><span class="rf-dd-label">Eerst gezien</span><span class="rf-dd-val">{{ first_seen_nl }}</span></div>
+      <div class="rf-dd-field"><span class="rf-dd-label">Laatst gezien</span><span class="rf-dd-val {% if in_range %}has-text-success{% endif %}">{{ last_seen_nl }}</span></div>
+      <div class="rf-dd-field"><span class="rf-dd-label">Totaal sightings</span><span class="rf-dd-val">{{ total_sightings }}</span></div>
+      <div class="rf-dd-field"><span class="rf-dd-label">Gem. bezoekduur</span><span class="rf-dd-val">{{ avg_visit_nl }}</span></div>
+    </div>
+
+    <div class="rf-dd-card">
+      <h2 class="rf-dd-card-title">Persoon</h2>
+      {% if device.person %}
+      <div class="rf-dd-person-link"
+           data-person-id="{{ device.person.id }}"
+           data-person-name="{{ device.person.name|e }}"
+           data-person-label="{{ (device.person.label or '')|e }}">
+        <div class="rf-dd-avatar" style="background:{{ device.person.color }}33;color:{{ device.person.color }}">{{ device.person.name[:2]|upper }}</div>
+        <div class="rf-dd-person-text">
+          <div class="rf-dd-pname">{{ device.person.name }}</div>
+          <div class="rf-dd-pmeta">{{ device.person.label or "—" }} — {{ device.person.devices|length }} apparaat{% if device.person.devices|length != 1 %}en{% endif %}</div>
+        </div>
+        <div class="rf-dd-person-actions">
+          <button type="button" class="button is-small is-light rf-dd-icon-btn" id="rf-dd-btn-edit-person" title="Bewerken" aria-label="Persoon bewerken">&#9998;</button>
+          <button type="button" class="button is-small is-light is-danger rf-dd-icon-btn" id="rf-dd-btn-unlink-person" title="Ontkoppelen" aria-label="Persoon ontkoppelen">&#10005;</button>
+        </div>
+      </div>
+      {% else %}
+      <p class="is-size-7 has-text-grey mb-2">Geen persoon gekoppeld.</p>
+      <p class="is-size-7"><a href="/grouping">Groepering openen</a> om een persoon te koppelen.</p>
+      {% endif %}
+
+      <div class="rf-dd-tags-block mt-4">
+        <h3 class="rf-dd-card-title is-size-6 mb-2">Tags</h3>
+        <div class="rf-dd-tag-list" id="rf-dd-tag-list">
+          {% for t in tag_objects %}
+          <div class="tags has-addons">
+            <span class="tag {{ t.name|tag_class }}">{{ t.name }}</span>
+            <a class="tag is-delete" href="#" data-tag-name="{{ t.name|e }}" aria-label="Verwijder tag {{ t.name }}"></a>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="field has-addons mt-2">
+          <div class="control is-expanded">
+            <input class="input is-small" type="text" id="rf-dd-tag-input" placeholder="Nieuwe tag…" autocomplete="off" maxlength="64">
+          </div>
+          <div class="control">
+            <button type="button" class="button is-small is-primary" id="rf-dd-tag-add">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="rf-dd-section">
+    <div class="rf-dd-section-head">
+      <h2 class="rf-dd-section-title">Signalen ({{ signal_rows|length }})</h2>
+      <button type="button" class="rf-dd-link-btn" id="rf-dd-btn-link-signal">+ Signaal koppelen</button>
+    </div>
+
+    {% for row in signal_rows %}
+    <div class="rf-dd-sig-row">
+      <span class="rf-dd-sig-dot {% if row.in_range %}on{% else %}off{% endif %}"></span>
+      <div class="rf-dd-sig-info">
+        <div class="rf-dd-sig-name">{{ row.title }}</div>
+        <div class="rf-dd-sig-mac">{{ row.detail }}</div>
+      </div>
+      <div class="rf-dd-sig-meta">{{ row.meta }}</div>
+      <div class="rf-dd-sig-rssi">{% if row.rssi is not none %}<strong>{{ row.rssi }}</strong> dBm{% else %}—{% endif %}</div>
+      <button type="button" class="button is-small is-light is-danger rf-dd-sig-unlink" data-signal-id="{{ row.signal.id }}" title="Signaal ontkoppelen">✕</button>
+    </div>
+    {% else %}
+    <p class="is-size-7 has-text-grey">Geen signalen.</p>
+    {% endfor %}
+
+    {% if corr %}
+    <div class="rf-dd-corr" id="rf-corr-banner" data-signal-id="{{ corr.signal_id }}">
+      <p class="rf-dd-corr-text">
+        Correlatie-suggestie: signaal <code class="rf-dd-code">{{ corr.mac_or_id }}</code> verschijnt vaak samen met dit device ({{ corr.overlap_pct }}% overlap). Toevoegen?
+      </p>
+      <div class="rf-dd-corr-btns">
+        <button type="button" class="button is-small is-info is-light" id="rf-corr-yes">Ja</button>
+        <button type="button" class="button is-small" id="rf-corr-no">Nee</button>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="rf-dd-section">
+    <h2 class="rf-dd-section-title">Signaalsterkte (afgelopen 24 uur)</h2>
+    <div class="rf-dd-chart" role="img" aria-label="RSSI laatste 24 uur">
+      {% for b in chart_bars %}
+      <div class="rf-dd-chart-bar" style="left:{{ '%.2f'|format(b.left_pct) }}%;height:{{ '%.2f'|format(b.height_pct) }}%"></div>
+      {% endfor %}
+      <span class="rf-dd-chart-tick rf-dd-chart-tick--l">00:00</span>
+      <span class="rf-dd-chart-tick" style="left:27%">06:00</span>
+      <span class="rf-dd-chart-tick" style="left:50%">12:00</span>
+      <span class="rf-dd-chart-tick" style="left:73%">18:00</span>
+      <span class="rf-dd-chart-tick rf-dd-chart-tick--r">nu</span>
+      <span class="rf-dd-chart-scale rf-dd-chart-scale--top">-40 dBm</span>
+      <span class="rf-dd-chart-scale rf-dd-chart-scale--bottom">-90 dBm</span>
+    </div>
+  </section>
+
+  <section class="rf-dd-section">
+    <div class="rf-dd-section-head">
+      <h2 class="rf-dd-section-title">Recente sightings</h2>
+      <a href="/timeline?preset=24h&device_id={{ device.id }}" class="rf-dd-link-btn">Bekijk in timeline →</a>
+    </div>
+
+    {% for v in visit_rows %}
+    <div class="rf-dd-sighting-row">
+      <div class="rf-dd-sighting-time">{{ v.time_label_nl }}</div>
+      <div class="rf-dd-sighting-bar"><div class="rf-dd-sighting-fill" style="width:{{ '%.1f'|format(v.fill_pct) }}%"></div></div>
+      <div class="rf-dd-sighting-rssi">{{ v.rssi_max }} dBm</div>
+    </div>
+    <p class="rf-dd-sighting-note">{{ v.subline_nl }}</p>
+    {% else %}
+    <p class="is-size-7 has-text-grey">Geen bezoeken in het venster (90 dagen).</p>
+    {% endfor %}
+
+    {% if has_more_visits %}
+    <div class="has-text-centered mt-2">
+      <a class="button is-small is-light" href="/devices/{{ device.id }}?visit_offset={{ visit_offset + 8 }}">Meer laden</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="rf-dd-grid rf-dd-grid--bottom">
+    <section class="rf-dd-section mb-0">
+      <h2 class="rf-dd-card-title">Notities</h2>
+      <form method="post" action="/devices/{{ device.id }}/notes">
+        <textarea class="textarea is-small rf-dd-notes" name="notes" rows="5" placeholder="Notities…">{{ device.notes or "" }}</textarea>
+        <p class="has-text-right mt-2"><button type="submit" class="button is-small is-primary">Opslaan</button></p>
+      </form>
+    </section>
+
+    <section class="rf-dd-section mb-0">
+      <h2 class="rf-dd-card-title">Patronen</h2>
+      {% if patterns.insufficient %}
+      <p class="is-size-7 has-text-grey">Onvoldoende data voor patronen.</p>
+      {% else %}
+      <div class="rf-dd-patterns">
+        <div class="rf-dd-field"><span class="rf-dd-label">Werkdagen afwezig</span><span class="rf-dd-val">{{ patterns.werkdagen_afwezig }}</span></div>
+        <div class="rf-dd-field"><span class="rf-dd-label">Weekend continu</span><span class="rf-dd-val">{{ patterns.weekend_continu }}</span></div>
+        <div class="rf-dd-field"><span class="rf-dd-label">Gem. aankomsttijd</span><span class="rf-dd-val">{{ patterns.gem_aankomst }}</span></div>
+        <div class="rf-dd-field"><span class="rf-dd-label">Gem. vertrektijd</span><span class="rf-dd-val">{{ patterns.gem_vertrek }}</span></div>
+        <div class="rf-dd-field"><span class="rf-dd-label">Afwijkend bezoek</span><span class="rf-dd-val {% if patterns.afwijkend_bezoek != '—' %}has-text-danger{% endif %}">{{ patterns.afwijkend_bezoek }}</span></div>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<dialog class="rf-dialog" id="dlg-edit-person-dd">
+  <div class="rf-dialog-head">
+    <p class="rf-dialog-title">Persoon bewerken</p>
+  </div>
+  <div class="rf-dialog-body">
+    <div class="field">
+      <label class="label is-small" for="dd-person-name">Naam</label>
+      <div class="control"><input class="input" id="dd-person-name" placeholder="Naam" required autocomplete="off"></div>
+    </div>
+    <div class="field">
+      <label class="label is-small" for="dd-person-label">Label</label>
+      <div class="control"><input class="input" id="dd-person-label" placeholder="Label (optioneel)" autocomplete="off"></div>
+    </div>
+    <div class="field is-grouped mt-4">
+      <div class="control"><button type="button" class="button is-primary" id="rf-dd-person-save">Opslaan</button></div>
+      <div class="control"><button type="button" class="button is-light" id="rf-dd-person-cancel">Annuleren</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rf-dialog rf-dd-dialog-wide" id="dlg-link-signal">
+  <div class="rf-dialog-head">
+    <p class="rf-dialog-title">Signaal koppelen</p>
+  </div>
+  <div class="rf-dialog-body">
+    <p class="is-size-7 has-text-grey mb-3">Kies een los signaal om aan dit device te koppelen.</p>
+    <div class="field">
+      <div class="control"><input type="search" class="input" id="rf-dd-loose-filter" placeholder="Zoek MAC, type, vendor…" autocomplete="off"></div>
+    </div>
+    <div class="rf-dd-loose-list" id="rf-dd-loose-list">
+      {% for s in loose_signals %}
+      <div class="rf-dd-loose-row" data-search="{{ ((s.mac_or_id ~ ' ' ~ s.signal_type.value ~ ' ' ~ (s.vendor or ''))|lower)|e }}">
+        <div>
+          <strong class="is-size-7">{{ s.mac_or_id }}</strong>
+          <span class="is-size-7 has-text-grey"> · {{ s.signal_type.value }}</span>
+          {% if s.vendor %}<span class="is-size-7"> · {{ s.vendor }}</span>{% endif %}
+        </div>
+        <button type="button" class="button is-small is-primary rf-dd-link-one" data-signal-id="{{ s.id }}">Koppelen</button>
+      </div>
+      {% else %}
+      <p class="is-size-7 has-text-grey">Geen losse signalen.</p>
+      {% endfor %}
+    </div>
+    <div class="field is-grouped mt-4">
+      <div class="control"><button type="button" class="button is-light" id="rf-dd-loose-close">Sluiten</button></div>
+    </div>
+  </div>
+</dialog>
+{% endblock %}

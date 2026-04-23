@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Signalen — RF Watcher{% endblock %}
+{% block content %}
+
+<div class="rf-sig-toolbar">
+  <form method="get" action="/signals" class="rf-sig-filters">
+    <input type="text" name="q" value="{{ q }}" class="input is-small" placeholder="Zoek MAC, vendor, SSID, ID…" autocomplete="off">
+    <div class="select is-small">
+      <select name="source" onchange="this.form.submit()">
+        <option value="">Alle bronnen</option>
+        <option value="wifi_24" {% if source == 'wifi_24' %}selected{% endif %}>Wi-Fi 2.4 GHz</option>
+        <option value="wifi_5"  {% if source == 'wifi_5'  %}selected{% endif %}>Wi-Fi 5 GHz</option>
+        <option value="ble"     {% if source == 'ble'     %}selected{% endif %}>BLE</option>
+        <option value="bt_classic" {% if source == 'bt_classic' %}selected{% endif %}>BT Classic</option>
+        <option value="tpms"    {% if source == 'tpms'    %}selected{% endif %}>TPMS</option>
+        <option value="rtl433"  {% if source == 'rtl433'  %}selected{% endif %}>rtl_433</option>
+      </select>
+    </div>
+    <div class="select is-small">
+      <select name="status" onchange="this.form.submit()">
+        <option value="">Alle statussen</option>
+        <option value="active"   {% if status == 'active'   %}selected{% endif %}>Nu actief</option>
+        <option value="unlinked" {% if status == 'unlinked' %}selected{% endif %}>Niet gekoppeld</option>
+        <option value="new"      {% if status == 'new'      %}selected{% endif %}>Nieuw (vandaag)</option>
+      </select>
+    </div>
+    <div class="select is-small">
+      <select name="sort" onchange="this.form.submit()">
+        <option value="last_seen"  {% if sort == 'last_seen'  %}selected{% endif %}>Sorteer: laatst gezien</option>
+        <option value="rssi"       {% if sort == 'rssi'       %}selected{% endif %}>Sorteer: signaalsterkte</option>
+        <option value="first_seen" {% if sort == 'first_seen' %}selected{% endif %}>Sorteer: eerst gezien</option>
+        <option value="vendor"     {% if sort == 'vendor'     %}selected{% endif %}>Sorteer: vendor</option>
+      </select>
+    </div>
+    <button type="submit" class="button is-small is-primary">Zoek</button>
+    {% if q or source or status %}
+    <a href="/signals" class="button is-small is-light">Wis</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="rf-sig-stats">
+  <div class="rf-sig-stat">
+    <div class="rf-sig-stat-label">Totaal signalen</div>
+    <div class="rf-sig-stat-val">{{ stat_total }}</div>
+  </div>
+  <div class="rf-sig-stat">
+    <div class="rf-sig-stat-label">Nu actief</div>
+    <div class="rf-sig-stat-val rf-sig-stat-val--green">{{ stat_active }}</div>
+  </div>
+  <div class="rf-sig-stat">
+    <div class="rf-sig-stat-label">Wi-Fi</div>
+    <div class="rf-sig-stat-val">{{ stat_wifi }}</div>
+  </div>
+  <div class="rf-sig-stat">
+    <div class="rf-sig-stat-label">BLE / BT</div>
+    <div class="rf-sig-stat-val">{{ stat_ble }}</div>
+  </div>
+  <div class="rf-sig-stat">
+    <div class="rf-sig-stat-label">Sub-GHz</div>
+    <div class="rf-sig-stat-val">{{ stat_subghz }}</div>
+  </div>
+</div>
+
+<div class="rf-sig-table-wrap">
+  <table class="rf-sig-table">
+    <thead>
+      <tr>
+        <th style="width:14px"></th>
+        <th>MAC / ID</th>
+        <th>Bron</th>
+        <th>Vendor</th>
+        <th>Metadata</th>
+        <th>Ch</th>
+        <th>RSSI</th>
+        <th>Device</th>
+        <th>Gezien</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      {% set s = row.signal %}
+      <tr class="{% if row.is_new %}rf-sig-row--new{% endif %}">
+        <td>
+          <span class="rf-sig-dot {% if row.in_range %}rf-sig-dot--live{% else %}rf-sig-dot--off{% endif %}"></span>
+        </td>
+        <td>
+          <div class="rf-sig-mac">{{ s.mac_or_id }}</div>
+          {% if row.meta_subline %}<div class="rf-sig-mac-sub">{{ row.meta_subline }}</div>{% endif %}
+        </td>
+        <td>
+          <div class="rf-sig-type">
+            <span class="rf-sig-type-dot" style="background:{{ row.type_color }}"></span>
+            {{ row.type_label }}
+          </div>
+        </td>
+        <td class="rf-sig-vendor">{{ s.vendor or "—" }}</td>
+        <td>
+          <div class="rf-sig-meta" title="{{ row.meta_summary }}">{{ row.meta_summary }}</div>
+        </td>
+        <td class="rf-sig-ch">—</td>
+        <td>
+          <div class="rf-sig-rssi-wrap">
+            <div class="rf-sig-rssi-bar">
+              <div class="rf-sig-rssi-fill" style="width:{{ row.rssi_pct }}%;background:{{ row.rssi_color }}"></div>
+            </div>
+            <span class="rf-sig-rssi-val">{% if row.rssi is not none %}{{ row.rssi }}{% else %}—{% endif %}</span>
+          </div>
+        </td>
+        <td>
+          {% if s.device %}
+          <a href="/devices/{{ s.device.id }}" class="rf-sig-device-link">{{ s.device.name }}</a>
+          {% else %}
+          <span class="rf-sig-unlinked">— niet gekoppeld</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="rf-sig-ago {{ row.time_ago_cls }}">{% if row.is_new %}nieuw!{% else %}{{ row.time_ago }}{% endif %}</span>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="has-text-grey is-size-7" style="padding:16px 8px">Geen signalen gevonden.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="rf-sig-footer">
+  <span>{{ start_row }}–{{ end_row }} van {{ total }} signalen</span>
+  <div class="rf-sig-footer-nav">
+    {% if has_prev %}
+    <a href="/signals?q={{ q|urlencode }}&source={{ source }}&status={{ status }}&sort={{ sort }}&page={{ page - 1 }}" class="button is-small is-light">← Vorige</a>
+    {% else %}
+    <button class="button is-small is-light" disabled>← Vorige</button>
+    {% endif %}
+    {% if has_next %}
+    <a href="/signals?q={{ q|urlencode }}&source={{ source }}&status={{ status }}&sort={{ sort }}&page={{ page + 1 }}" class="button is-small is-light">Volgende →</a>
+    {% else %}
+    <button class="button is-small is-light" disabled>Volgende →</button>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

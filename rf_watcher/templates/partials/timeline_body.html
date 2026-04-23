@@ -1,0 +1,40 @@
+<div id="timeline-inner">
+{% if cluster_note %}
+<div class="cluster-strip mb-3">
+  <span class="tag is-warning is-light">{{ cluster_note }}</span>
+  <span class="is-size-7 has-text-grey ml-2">Suspicious cluster</span>
+</div>
+{% endif %}
+
+<div class="tl-container" data-testid="timeline-lanes">
+  <div class="tl-header">
+    <div class="tl-header-label">Entity</div>
+    <div class="tl-header-times">
+      {% for h in hour_labels %}
+      <span>{{ h }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% for lane in lanes %}
+  <div class="tl-row {% if lane.alert %}alert{% endif %}">
+    <div class="tl-label"><a href="/devices/{{ lane.device_id }}" class="tl-entity-link">{{ lane.title }}</a><small>{{ lane.subtitle }}</small></div>
+    <div class="tl-track">
+      {% if lane.alert %}<div class="tl-night" style="left:0%;width:100%"></div>{% endif %}
+      {% for b in lane.bars %}
+      <div class="tl-bar {% if b.alert %}bar-alert{% else %}bar-ok{% endif %}" style="left:{{ '%.2f'|format(b.left) }}%;width:{{ '%.2f'|format(b.width) }}%"></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <p class="has-text-grey">No activity in this window.</p>
+  {% endfor %}
+</div>
+
+<p class="zoom-hint has-text-grey is-size-7 has-text-centered">Timeline is server-rendered (CSS bars). Adjust range above.</p>
+
+<div class="box summary mt-4">
+  <p class="has-text-weight-semibold">Summary</p>
+  <p class="is-size-7">{{ summary }}</p>
+</div>
+</div>

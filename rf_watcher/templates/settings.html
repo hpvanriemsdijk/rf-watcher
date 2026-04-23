@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Settings — RF Watcher{% endblock %}
+{% block content %}
+<h1 class="title is-4">Settings</h1>
+
+{% if mock_mode %}
+<div class="notification is-info is-light mb-5" data-testid="mock-banner">
+  <p><strong>Mock mode</strong> — demo data is loaded; Kismet polling and MQTT are disabled.</p>
+  <p class="is-size-7 mt-2 mb-0">Demo seed runs only on an <strong>empty</strong> database. After upgrading mock data, delete the SQLite file or start once with <code>RFW_MOCK_RESEED=true</code> to reload.</p>
+</div>
+{% endif %}
+
+<div class="content">
+  <h2 class="title is-5">Database</h2>
+  <p class="is-size-7 has-text-grey">SQLite path is configured via <code>RFW_DATABASE_URL</code>.</p>
+
+  <h2 class="title is-5 mt-5">Kismet</h2>
+  <p>URL: <code>{{ kismet_url }}</code></p>
+  <p>Poll interval: {{ poll_interval }} seconds</p>
+  <p class="is-size-7 has-text-grey">Live polling is not active in this build when mock mode is on.</p>
+
+  <h2 class="title is-5 mt-5">MQTT</h2>
+  <p>Enabled: {{ mqtt_enabled }} · {{ mqtt_host }}:{{ mqtt_port }}</p>
+</div>
+{% endblock %}

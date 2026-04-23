@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RF Watcher — Dashboard mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+<style>
+html{background-color:#FAF9F5}
+body{font-family:system-ui,-apple-system,sans-serif;max-width:900px;margin:0 auto;padding:1rem;min-height:100vh;background-color:#FAF9F5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#f8f7f4;border-radius:8px;padding:12px 14px}
+.stat-label{font-size:12px;color:#888}
+.stat-val{font-size:22px;font-weight:500;margin-top:2px}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.toolbar input[type=text]{flex:1;font-size:13px;padding:6px 10px;border:1px solid #ddd;border-radius:6px}
+.toolbar select{font-size:13px;padding:6px 8px;border:1px solid #ddd;border-radius:6px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.rssi{display:inline-flex;gap:1px;align-items:end;height:14px}
+.rssi span{width:3px;background:#ccc;border-radius:1px}
+.rssi.strong span:nth-child(-n+4){background:#1D9E75}
+.rssi.medium span:nth-child(-n+3){background:#BA7517}
+.rssi.weak span:nth-child(-n+2){background:#E24B4A}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 6px;color:#888;font-weight:400;font-size:12px;border-bottom:1px solid #eee}
+td{padding:8px 6px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:hover td{background:#fafaf8}
+.dev-name{font-weight:500;font-size:13px}
+.dev-mac{font-size:11px;color:#aaa;font-family:monospace}
+.nav{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid #eee}
+.nav-item{padding:8px 16px;font-size:13px;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.nav-item.active{color:#333;font-weight:500;border-bottom-color:#333}
+.live-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.alert-row td{background:#fef2f2}
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:#888}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-item active">Devices</div>
+  <div class="nav-item">Timeline</div>
+  <div class="nav-item">Groepering</div>
+  <div class="nav-item">Instellingen</div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Totaal devices</div><div class="stat-val">847</div></div>
+  <div class="stat"><div class="stat-label">Nu in bereik</div><div class="stat-val" style="color:#1D9E75">12</div></div>
+  <div class="stat"><div class="stat-label">Onbekend</div><div class="stat-val" style="color:#E24B4A">38</div></div>
+  <div class="stat"><div class="stat-label">Getagd</div><div class="stat-val" style="color:#378ADD">214</div></div>
+</div>
+
+<div class="toolbar">
+  <input type="text" placeholder="Zoek op MAC, naam, vendor, tag..." />
+  <select><option>Alle types</option><option>Wi-Fi</option><option>BLE</option><option>TPMS</option><option>433 MHz</option></select>
+  <select><option>Alle statussen</option><option>Nu in bereik</option><option>Onbekend</option><option>Getagd</option></select>
+</div>
+
+<table>
+<thead><tr><th></th><th>Device</th><th>Type</th><th>Vendor</th><th>Persoon / groep</th><th>Tags</th><th>Signaal</th><th>Laatst gezien</th></tr></thead>
+<tbody>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="dev-name">iPhone (Buurman Jansen)</div><div class="dev-mac">A4:83:E7:xx:xx:42</div></td>
+  <td>Wi-Fi + BLE</td>
+  <td>Apple</td>
+  <td>P. Jansen</td>
+  <td><span class="pill" style="background:#E1F5EE;color:#085041">buurman</span></td>
+  <td><div class="rssi strong"><span style="height:4px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:14px"></span></div></td>
+  <td style="font-size:12px;color:#888">nu</td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="dev-name">Tesla Model 3 (4x TPMS)</div><div class="dev-mac">TPMS: 3A91C / 3A91D / 3A91E / 3A91F</div></td>
+  <td>TPMS + BT</td>
+  <td>Tesla Motors</td>
+  <td>P. Jansen</td>
+  <td><span class="pill" style="background:#E1F5EE;color:#085041">buurman</span> <span class="pill" style="background:#E6F1FB;color:#0C447C">voertuig</span></td>
+  <td><div class="rssi medium"><span style="height:4px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:14px"></span></div></td>
+  <td style="font-size:12px;color:#888">nu</td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#ccc"></div></td>
+  <td><div class="dev-name">Samsung Galaxy</div><div class="dev-mac">B2:F1:xx:xx:xx:7A</div></td>
+  <td>Wi-Fi</td>
+  <td>Samsung</td>
+  <td style="color:#ccc">—</td>
+  <td><span class="pill" style="background:#FCEBEB;color:#791F1F">onbekend</span></td>
+  <td><div class="rssi weak"><span style="height:4px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:14px"></span></div></td>
+  <td style="font-size:12px;color:#888">14:32</td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#ccc"></div></td>
+  <td><div class="dev-name">Xiaomi Mi Band 7</div><div class="dev-mac">C8:47:xx:xx:xx:1B</div></td>
+  <td>BLE</td>
+  <td>Xiaomi</td>
+  <td style="color:#ccc">—</td>
+  <td><span class="pill" style="background:#FAEEDA;color:#633806">verdacht</span></td>
+  <td><div class="rssi strong"><span style="height:4px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:14px"></span></div></td>
+  <td style="font-size:12px;color:#888">03:17</td>
+</tr>
+<tr>
+  <td><div class="live-dot" style="background:#1D9E75"></div></td>
+  <td><div class="dev-name">Weerstation tuin</div><div class="dev-mac">rtl_433 id: 0x7A3F</div></td>
+  <td>433 MHz</td>
+  <td>Bresser</td>
+  <td>Eigen</td>
+  <td><span class="pill" style="background:#EAF3DE;color:#27500A">eigen</span> <span class="pill" style="background:#F1EFE8;color:#444">sensor</span></td>
+  <td><div class="rssi strong"><span style="height:4px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:14px"></span></div></td>
+  <td style="font-size:12px;color:#888">nu</td>
+</tr>
+<tr class="alert-row">
+  <td><div class="live-dot" style="background:#ccc"></div></td>
+  <td><div class="dev-name">Onbekend BLE device</div><div class="dev-mac">D4:22:xx:xx:xx:9E</div></td>
+  <td>BLE</td>
+  <td>Onbekend</td>
+  <td style="color:#ccc">—</td>
+  <td><span class="pill" style="background:#FCEBEB;color:#791F1F">onbekend</span> <span class="pill" style="background:#FAEEDA;color:#633806">nachtelijk</span></td>
+  <td><div class="rssi strong"><span style="height:4px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:14px"></span></div></td>
+  <td style="font-size:12px;color:#E24B4A">03:22</td>
+</tr>
+</tbody>
+</table>
+
+<div class="footer">
+  <span>6 van 847 devices</span>
+  <div style="display:flex;gap:4px">
+    <button style="font-size:12px;padding:4px 10px">Vorige</button>
+    <button style="font-size:12px;padding:4px 10px">Volgende</button>
+  </div>
+</div>
+</body>
+</html>

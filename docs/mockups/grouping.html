@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RF Watcher — Groepering mockup (3-lagen)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+<style>
+html{background-color:#FAF9F5}
+body{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:0 auto;padding:1rem;min-height:100vh;background-color:#FAF9F5}
+.nav{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid #eee}
+.nav-item{padding:8px 16px;font-size:13px;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.nav-item.active{color:#333;font-weight:500;border-bottom-color:#333}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.cols{display:grid;grid-template-columns:280px 1fr;gap:16px}
+.col-header{font-size:14px;font-weight:500;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.col-header span{font-size:12px;font-weight:400;color:#aaa}
+.sig-card{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #eee;border-radius:8px;background:white;cursor:grab;margin-bottom:4px;font-size:12px}
+.sig-card:hover{border-color:#ccc;background:#fafaf8}
+.sig-card .grip{color:#ccc;font-size:12px;cursor:grab;user-select:none}
+.sig-card .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sig-card .sname{font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig-card .stype{font-size:11px;color:#aaa;flex-shrink:0}
+.person-box{border:1px solid #eee;border-radius:10px;margin-bottom:10px;overflow:hidden}
+.person-head{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f8f7f4;border-bottom:1px solid #eee}
+.person-head .avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.person-head .pname{font-size:13px;font-weight:500}
+.person-head .pmeta{font-size:11px;color:#aaa}
+.person-body{padding:6px}
+.device-box{border:1px solid #eee;border-radius:8px;margin-bottom:6px;overflow:hidden}
+.device-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:white;border-bottom:1px solid #f0f0f0;cursor:grab}
+.device-head:hover{background:#fafaf8}
+.device-head .grip{color:#ccc;font-size:12px;user-select:none}
+.device-head .dicon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.device-head .dname{font-size:12px;font-weight:500;flex:1}
+.device-head .dcount{font-size:11px;color:#aaa}
+.device-signals{padding:4px 6px 4px 20px;display:flex;flex-direction:column;gap:2px}
+.sig-mini{display:flex;align-items:center;gap:6px;font-size:11px;color:#888;padding:2px 6px}
+.sig-mini .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sig-mini code{font-family:monospace;font-size:10px;color:#aaa}
+.drop-zone{border:1.5px dashed #ccc;border-radius:6px;padding:8px;text-align:center;font-size:11px;color:#aaa;margin:4px 0}
+.new-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px dashed #ccc;border-radius:8px;cursor:pointer;color:#888;font-size:12px;margin-bottom:6px}
+.new-btn:hover{background:#fafaf8}
+.layer-label{font-size:10px;font-weight:500;letter-spacing:0.5px;color:#aaa;margin-bottom:6px;padding-left:4px;text-transform:uppercase}
+.layer-legend{display:flex;gap:12px;margin-bottom:14px;font-size:12px;color:#888;align-items:center}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-item">Devices</div>
+  <div class="nav-item">Timeline</div>
+  <div class="nav-item active">Groepering</div>
+  <div class="nav-item">Instellingen</div>
+</div>
+
+<div class="layer-legend">
+  <span class="pill" style="background:#FAECE7;color:#712B13">Signaal</span>
+  <span>&rarr; sleep naar &rarr;</span>
+  <span class="pill" style="background:#FAEEDA;color:#633806">Device</span>
+  <span>&rarr; sleep naar &rarr;</span>
+  <span class="pill" style="background:#E1F5EE;color:#085041">Persoon</span>
+</div>
+
+<div class="cols">
+
+<!-- LEFT COLUMN: Unassigned signals -->
+<div>
+  <div class="col-header">Losse signalen <span>23 signalen</span></div>
+  <div style="margin-bottom:8px"><input type="text" placeholder="Filter op MAC, type, vendor..." style="width:100%;font-size:12px;padding:6px 8px;border:1px solid #ddd;border-radius:6px" /></div>
+
+  <div class="layer-label">Signaal &rarr; sleep naar een device of maak nieuw device</div>
+
+  <div class="sig-card">
+    <div class="grip">&Colon;&Colon;</div>
+    <div class="dot" style="background:#E24B4A"></div>
+    <div class="sname">B2:F1:xx:xx:xx:7A</div>
+    <div class="stype">Wi-Fi</div>
+  </div>
+  <div class="sig-card">
+    <div class="grip">&Colon;&Colon;</div>
+    <div class="dot" style="background:#E24B4A"></div>
+    <div class="sname">C8:47:xx:xx:xx:1B</div>
+    <div class="stype">BLE</div>
+  </div>
+  <div class="sig-card">
+    <div class="grip">&Colon;&Colon;</div>
+    <div class="dot" style="background:#E24B4A"></div>
+    <div class="sname">D4:22:xx:xx:xx:9E</div>
+    <div class="stype">BLE</div>
+  </div>
+  <div class="sig-card">
+    <div class="grip">&Colon;&Colon;</div>
+    <div class="dot" style="background:#BA7517"></div>
+    <div class="sname">TPMS 0x8B21</div>
+    <div class="stype">433 MHz</div>
+  </div>
+  <div class="sig-card">
+    <div class="grip">&Colon;&Colon;</div>
+    <div class="dot" style="background:#BA7517"></div>
+    <div class="sname">TPMS 0x8B22</div>
+    <div class="stype">433 MHz</div>
+  </div>
+  <div class="sig-card">
+    <div class="grip">&Colon;&Colon;</div>
+    <div class="dot" style="background:#BA7517"></div>
+    <div class="sname">TPMS 0x8B23</div>
+    <div class="stype">433 MHz</div>
+  </div>
+  <div class="sig-card">
+    <div class="grip">&Colon;&Colon;</div>
+    <div class="dot" style="background:#BA7517"></div>
+    <div class="sname">TPMS 0x8B24</div>
+    <div class="stype">433 MHz</div>
+  </div>
+  <div class="sig-card">
+    <div class="grip">&Colon;&Colon;</div>
+    <div class="dot" style="background:#888"></div>
+    <div class="sname">F2:9A:xx:xx:xx:03</div>
+    <div class="stype">Wi-Fi</div>
+  </div>
+  <div class="sig-card" style="opacity:0.5;cursor:default">
+    <div class="grip"></div>
+    <div class="dot" style="background:#ccc"></div>
+    <div class="sname">15 meer...</div>
+    <div class="stype"></div>
+  </div>
+
+  <div class="new-btn" style="margin-top:8px">+ Nieuw device van selectie</div>
+</div>
+
+<!-- RIGHT COLUMN: Persons > Devices > Signals -->
+<div>
+  <div class="col-header">Personen en devices <span>3 personen, 6 devices</span></div>
+
+  <!-- Person: P. Jansen -->
+  <div class="person-box">
+    <div class="person-head">
+      <div class="avatar" style="background:#E1F5EE;color:#085041">PJ</div>
+      <div style="flex:1"><div class="pname">P. Jansen</div><div class="pmeta">Buurman — 2 devices, 7 signalen</div></div>
+    </div>
+    <div class="person-body">
+
+      <div class="device-box">
+        <div class="device-head">
+          <div class="grip">::</div>
+          <div class="dicon" style="background:#FAEEDA;color:#633806">Ph</div>
+          <div class="dname">iPhone Jansen</div>
+          <div class="dcount">3 signalen</div>
+        </div>
+        <div class="device-signals">
+          <div class="sig-mini"><div class="dot" style="background:#1D9E75"></div>Wi-Fi 2.4 GHz <code>A4:83:E7:xx:xx:42</code></div>
+          <div class="sig-mini"><div class="dot" style="background:#1D9E75"></div>Wi-Fi 5 GHz <code>A4:83:E7:xx:xx:43</code></div>
+          <div class="sig-mini"><div class="dot" style="background:#1D9E75"></div>BLE <code>A4:83:E7:xx:xx:44</code></div>
+          <div class="drop-zone">Sleep signaal hierheen</div>
+        </div>
+      </div>
+
+      <div class="device-box">
+        <div class="device-head">
+          <div class="grip">::</div>
+          <div class="dicon" style="background:#FAEEDA;color:#633806">Au</div>
+          <div class="dname">Tesla Model 3</div>
+          <div class="dcount">5 signalen</div>
+        </div>
+        <div class="device-signals">
+          <div class="sig-mini"><div class="dot" style="background:#1D9E75"></div>BT Classic <code>54:2A:1F:xx:xx:01</code></div>
+          <div class="sig-mini"><div class="dot" style="background:#1D9E75"></div>TPMS <code>0x3A91C</code></div>
+          <div class="sig-mini"><div class="dot" style="background:#1D9E75"></div>TPMS <code>0x3A91D</code></div>
+          <div class="sig-mini"><div class="dot" style="background:#1D9E75"></div>TPMS <code>0x3A91E</code></div>
+          <div class="sig-mini"><div class="dot" style="background:#1D9E75"></div>TPMS <code>0x3A91F</code></div>
+          <div class="drop-zone">Sleep signaal hierheen</div>
+        </div>
+      </div>
+
+      <div class="drop-zone">Sleep device hierheen</div>
+    </div>
+  </div>
+
+  <!-- Person: Mevr. De Vries -->
+  <div class="person-box">
+    <div class="person-head">
+      <div class="avatar" style="background:#EEEDFE;color:#3C3489">DV</div>
+      <div style="flex:1"><div class="pname">Mevr. De Vries</div><div class="pmeta">Overbuurvrouw — 1 device, 2 signalen</div></div>
+    </div>
+    <div class="person-body">
+      <div class="device-box">
+        <div class="device-head">
+          <div class="grip">::</div>
+          <div class="dicon" style="background:#EEEDFE;color:#3C3489">A</div>
+          <div class="dname">iPhone De Vries</div>
+          <div class="dcount">2 signalen</div>
+        </div>
+        <div class="device-signals">
+          <div class="sig-mini"><div class="dot" style="background:#888"></div>Wi-Fi <code>78:D2:94:xx:xx:6F</code></div>
+          <div class="sig-mini"><div class="dot" style="background:#888"></div>BLE <code>78:D2:94:xx:xx:70</code></div>
+          <div class="drop-zone">Sleep signaal hierheen</div>
+        </div>
+      </div>
+      <div class="drop-zone">Sleep device hierheen</div>
+    </div>
+  </div>
+
+  <!-- Ungrouped devices -->
+  <div class="person-box" style="border-style:dashed;border-color:#ccc">
+    <div class="person-head" style="background:transparent">
+      <div class="avatar" style="background:#f0f0f0;color:#888">?</div>
+      <div style="flex:1"><div class="pname" style="color:#888">Ongegroepeerde devices</div><div class="pmeta">Devices zonder persoon — 2 devices</div></div>
+    </div>
+    <div class="person-body">
+      <div class="device-box">
+        <div class="device-head">
+          <div class="grip">::</div>
+          <div class="dicon" style="background:#FCEBEB;color:#791F1F">?</div>
+          <div class="dname">Onbekend wearable</div>
+          <div class="dcount">1 signaal</div>
+        </div>
+        <div class="device-signals">
+          <div class="sig-mini"><div class="dot" style="background:#E24B4A"></div>BLE <code>C8:47:xx:xx:xx:1B</code></div>
+        </div>
+      </div>
+      <div class="drop-zone">Sleep signaal of device hierheen</div>
+    </div>
+  </div>
+
+  <div class="new-btn">+ Nieuwe persoon</div>
+  <div class="new-btn">+ Nieuw device (zonder persoon)</div>
+</div>
+
+</div>
+</body>
+</html>

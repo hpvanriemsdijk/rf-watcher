@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ person.name }} — RF Watcher{% endblock %}
+{% block content %}
+<p class="mb-3"><a href="/devices">← Devices</a></p>
+
+<div class="rf-person-detail mb-4">
+  <h1 class="title is-4">{{ person.name }}</h1>
+  <p class="subtitle is-6 has-text-grey mb-2">{{ person.label or "—" }} — {{ device_count }} apparaat{% if device_count != 1 %}en{% endif %}</p>
+  {% if person.notes %}
+  <p class="is-size-7">{{ person.notes }}</p>
+  {% endif %}
+</div>
+
+<div class="content">
+  <h2 class="title is-5">Apparaten</h2>
+  <ul>
+    {% for d in devices %}
+    <li><a href="/devices/{{ d.id }}">{{ d.name }}</a></li>
+    {% else %}
+    <li class="has-text-grey">Geen apparaten.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
